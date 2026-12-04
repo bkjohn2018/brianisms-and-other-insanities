@@ -1,5 +1,5 @@
 # FERC natural gas reporting dimensions
-## Architecture and engineering plan | Draft 0.3 | December 3, 2026
+## Architecture and engineering plan | Draft 0.4 | December 4, 2026
 
 **Decision proposed.** Build a reusable dimensional model for the FERC natural gas financial reporting family. Derive the reporting distinctions from published sources, state the engineering judgments that turn those distinctions into durable identities, and attach an operator’s existing financial dimensions through a versioned mapping contract. Support operators with multiple regulated respondents, local account structures, and reporting calendars.
 
@@ -46,6 +46,22 @@ Represent a determination with respondent ID, applicable reporting period, rule 
 | Reporting context | References to respondent, reporting period, form, release, and optionally a particular original or amended filing. Pin the mapping revision and evidence cutoff used to reproduce a historical interpretation. |
 
 The family model should support traversal in both directions: from a source provision to the dimensions it justifies, and from a local mapped member back to the governing provision and evidence for that particular mapping. An XBRL axis is a candidate distinction. Decide whether it represents an entity, a member attribute, a role, a relationship, a code list, or a presentation detail before creating a dimension.
+
+### Reference data, master data, and warehouse publication
+
+Use DAMA-DMBOK2 Revised, chapters 10 and 11, as design guidance. FERC sources establish the reporting obligation. Operator evidence establishes local identities and relationships. The following contracts are project design decisions informed by DAMA. Record them in the existing dimension dictionary and mapping catalog.
+
+| Discipline | Design decision | Evidence and test |
+|---|---|---|
+| Reference data management (RDM) | For each controlled vocabulary, identify the publisher, set identifier, code, definition, effective interval, retirement or replacement, and applicable source edition. Scope local codes to their operator and system. Version the crosswalk independently of either vocabulary. | For the same reporting period, distinguish a valid Account 254 mapping, an unknown local code, and a code used after retirement. Preserve the earlier mapping for replay. |
+| Master data management (MDM) | For each entity requiring continuity, declare the identity scope, durable identifier, source aliases, and attribute-level evidence precedence. Use a registry cross-reference when the source systems already maintain the underlying records. Route ambiguous matches to the domain owner with supporting evidence. | Two local records can refer to one obligation. Two obligations can share the same label. Test both cases, preserve match evidence, and support reversal of an erroneous match without losing historical mapping revisions. |
+| Data warehousing and BI | Publish conformed dimensions at a declared grain for schedule preparation and Power BI. Assign a surrogate key to each historical version and resolve the applicable key upstream. Establish agreement on meaning, scope, and time basis before reusing an enterprise dimension. | On a pinned reporting period and mapping revision, both consumers must resolve the same member and version. An item-level selection must leave account-only records unassigned. |
+
+**Page 278 design example.** Account 254 is a member of an externally maintained account set. Each respondent-specific regulatory liability has a distinct identity supported by operator records. A change to the local account crosswalk, a correction to a liability’s identity, and a change in its amortization terms therefore have separate histories. A reporting dimension can publish attributes from both reference and master data. Its SCD behavior follows the meaning of each change.
+
+**Stewardship in the pilot.** Regulatory Accounting interprets FERC definitions and applicability. The operator’s domain owner adjudicates disputed local identity and confirms the preferred source for each disputed attribute. Engineering implements temporal integrity, published keys, and replay. Record the decision, evidence, effective date, and affected members with the exception itself. Extend the existing pilot acceptance suite with retired-code lookup, alias collision, erroneous-match reversal, and cross-consumer resolution before approving the shared dimensions.
+
+[DAMA-DMBOK2 Revised edition](https://dama.org/dama-dmbok2-revised-edition-faqs/) · [Publisher’s DAMA-DMBOK2 reference](https://technicspub.com/wp-content/uploads/2023/07/DAMA-DMBOK2.pdf)
 
 ### Power BI and Microsoft Fabric consumption
 
