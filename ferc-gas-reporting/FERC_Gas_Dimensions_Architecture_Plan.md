@@ -1,5 +1,5 @@
 # FERC natural gas reporting dimensions
-## Architecture and engineering plan | Draft 0.2 | December 3, 2026
+## Architecture and engineering plan | Draft 0.3 | December 3, 2026
 
 **Decision proposed.** Build a reusable dimensional model for the FERC natural gas financial reporting family. Derive the reporting distinctions from published sources, state the engineering judgments that turn those distinctions into durable identities, and attach an operator’s existing financial dimensions through a versioned mapping contract. Support operators with multiple regulated respondents, local account structures, and reporting calendars.
 
@@ -46,6 +46,21 @@ Represent a determination with respondent ID, applicable reporting period, rule 
 | Reporting context | References to respondent, reporting period, form, release, and optionally a particular original or amended filing. Pin the mapping revision and evidence cutoff used to reproduce a historical interpretation. |
 
 The family model should support traversal in both directions: from a source provision to the dimensions it justifies, and from a local mapped member back to the governing provision and evidence for that particular mapping. An XBRL axis is a candidate distinction. Decide whether it represents an entity, a member attribute, a role, a relationship, a code list, or a presentation detail before creating a dimension.
+
+### Power BI and Microsoft Fabric consumption
+
+Design the dimensions for two consumers from the start. Schedule preparation needs reproducible mappings and evidence by filing period. A Power BI semantic model needs clear field names, consistent grain, and keys that filter the operator’s financial or operating data predictably. Both consumers should use the same published dimension definitions and member versions. Keep regulatory authority, identity rules, and the operator mapping contract portable across platforms.
+
+| Modeling decision | Publication contract |
+|---|---|
+| Shared dimensions | Publish respondent, account, period, and regulatory item with a documented grain, data types, key, display label, identity scope, and change policy. Reuse existing enterprise dimensions where grain and meaning align. Document any narrower regulatory role. |
+| Type 2 history | Publish a unique version key for relationships and a durable item ID for analysis across versions. Resolve the applicable version upstream using the documented business date and, for an as-filed view, the mapping revision pinned to that filing. Expose current and historical labels with explicit names. |
+| Relationships | Specify cardinality, active filter path, and the applicable period or date role. Prefer single-direction filtering from a unique dimension key. Model genuine many-to-many associations explicitly and test them for duplicate attribution. |
+| Grain compatibility | Allow a regulatory-item filter on operator data only when those rows can resolve to that item. An account balance shared by two liabilities supports analysis at account grain. More detailed analysis requires evidence assigning the underlying records to each liability. |
+| Semantic usability | Expose accounting labels, respondent scope, calendar sort columns, and useful hierarchies. Hide technical join keys from ordinary field lists while retaining a traceable evidence reference. Identify unknown and inapplicable members distinctly. |
+| Implementation choices | A Fabric warehouse or lakehouse can publish the dimension tables. Select physical storage and Power BI connection mode when deployment constraints are known. Maintain one version-controlled contract for keys, attributes, relationships, and compatibility across releases. |
+
+[Microsoft guidance on Fabric dimension tables](https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-dimension-tables) · [Power BI guidance on star schemas and historical dimension keys](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema/)
 
 ## 4. Candidate dimensions and sequencing
 
@@ -106,6 +121,8 @@ Select one respondent with two available reporting periods and one identifiable 
 | Retroactive mapping correction | Reproduce both the original resolution and the revised one with their evidence cutoffs. |
 | Second operator reuses a local code for a different item | Resolve using operator and respondent scope; shared definitions and release history remain reusable. |
 | Identical source package processed twice | Identical memberships, relationships, and source references; zero duplicate versions. |
+
+**Semantic-model acceptance.** Use a small operator-provided or synthetic set of dated record keys to exercise the proposed relationships. Across two periods, filtering on the durable regulatory-item identity must retrieve both applicable versions. Selecting one version must retrieve only the records mapped to it. An account-only record must remain unassigned at item grain. Verify filter direction and version-key uniqueness, and compare the matched record IDs with the schedule-preparation lookup for the same respondent, period, and mapping revision. This test requires no financial measures or new fact tables.
 
 Use genuine examples when available and label synthetic edge cases. A synthetic second operator proves the contract handles different keys. Stronger portability evidence requires a real second operator or independently sourced respondent dataset. Use fixtures while operator evidence is pending and record which integration claims still require real data.
 
