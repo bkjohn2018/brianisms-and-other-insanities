@@ -1,11 +1,11 @@
 # FERC natural gas reporting dimensions
-## Architecture and engineering plan | Draft 0.1 | December 3, 2026
+## Architecture and engineering plan | Draft 0.2 | December 3, 2026
 
-**Decision proposed.** Build a reusable dimensional model for the FERC natural gas financial reporting family. Derive the reporting distinctions from published sources, state the engineering judgments that turn those distinctions into durable identities, and attach an operator’s existing financial dimensions through a versioned mapping contract. Use Tallgrass to set the scale and complexity of the design and as a candidate first integration.
+**Decision proposed.** Build a reusable dimensional model for the FERC natural gas financial reporting family. Derive the reporting distinctions from published sources, state the engineering judgments that turn those distinctions into durable identities, and attach an operator’s existing financial dimensions through a versioned mapping contract. Support operators with multiple regulated respondents, local account structures, and reporting calendars.
 
 **First proof.** For one respondent and two reporting periods, resolve a continuing Account 254 regulatory liability to one durable identity. Show the source provision, local evidence, applicable version, and treatment of a changed description or reporting group. Repeat the resolution with a second operator fixture using different local keys. Success means the second integration requires only new mappings or evidence. A change to the shared model is a design finding to investigate.
 
-**Scope.** Cover dimensions, descriptive relationships, applicability metadata, evidence, and their history for Forms 2, 2-A, and 3-Q Gas. Deliver the family-wide source inventory and coverage matrix, then implement dimensions in tested increments. Financial amounts, fact tables, allocation, reconciliation engines, filing generation, dashboards, and platform deployment are outside this phase. A filed report can supply evidence of presentation. This project does not certify the underlying amounts or a filing.
+**Delivery scope.** Prepare every applicable annual and quarterly gas schedule for each selected respondent and reporting period. The reusable schema covers dimensions, descriptive relationships, applicability, and evidence. Schedule preparation draws amounts, quantities, narratives, and supporting documents from the operator’s existing reporting systems and controlled workpapers. Dimensional design can proceed independently of the choice of preparation tool.
 
 ## 1. Establish the source baseline
 
@@ -79,7 +79,7 @@ Enforce uniqueness of durable keys within their identity scope, nonoverlapping v
 
 ## 6. Operator integration contract
 
-Ask the operator for dimension definitions, source grain, key stability, dated extracts or as-of views, and a small set of attributable examples. Start with read-only metadata or sanitized fixtures. The first adapter may use Tallgrass financial reporting dimensions. Keep respondent names, cost centers, Oracle keys, and local chart structures out of shared regulatory definitions.
+Ask the operator for dimension definitions, source grain, key stability, dated extracts or as-of views, and a small set of attributable examples. Start with read-only metadata or sanitized fixtures. Each adapter connects the participating operator’s existing financial reporting dimensions. Keep respondent names, cost centers, Oracle keys, and local chart structures out of shared regulatory definitions.
 
 | Adapter field group | Minimum content |
 |---|---|
@@ -107,7 +107,7 @@ Select one respondent with two available reporting periods and one identifiable 
 | Second operator reuses a local code for a different item | Resolve using operator and respondent scope; shared definitions and release history remain reusable. |
 | Identical source package processed twice | Identical memberships, relationships, and source references; zero duplicate versions. |
 
-Use genuine examples when available and label synthetic edge cases. A synthetic second operator proves the contract handles different keys. Stronger portability evidence requires a real second operator or independently sourced respondent dataset. If Tallgrass materials are unavailable, complete the engineering tests with fixtures and report Tallgrass compatibility as unverified.
+Use genuine examples when available and label synthetic edge cases. A synthetic second operator proves the contract handles different keys. Stronger portability evidence requires a real second operator or independently sourced respondent dataset. Use fixtures while operator evidence is pending and record which integration claims still require real data.
 
 ## 8. Delivery sequence and completion gates
 
@@ -119,13 +119,24 @@ Use genuine examples when available and label synthetic edge cases. A synthetic 
 | 4. Reference implementation | Build a small relational implementation and repeatable loader. Choose the database from the workbench’s existing tools. | Version-controlled schema, constraints, fixture data, temporal lookup queries, and automated regression tests. Repeat runs can be compared. |
 | 5. Operator pilot | Map the two periods; identify gaps; exercise a second operator fixture. Depends on stage 3. Fixture preparation can run alongside stage 4. | Mapping catalog, test results, exception register, and an evidence trail from source instruction through local item identity. |
 | 6. Expand coverage | Extend to the next schedules and reconcile Form 2-A and 3-Q Gas differences explicitly. | Updated matrix showing covered, pending, inapplicable, or no dimension required. Record why each new object was necessary. |
-| 7. Release maintenance | Run the same source and impact comparison when a final package or relevant order changes. Track drafts separately. | Reproducible release manifest, impacted requirements and dimensions, migration decisions, and successful replay of prior pilot periods. |
+| 7. Prepare a complete period | Apply the respondent-specific inventory to a selected close. Populate every required schedule and route exceptions to their owners. | A reviewable schedule package and coverage register that satisfy the completion criteria below. |
+| 8. Release maintenance | Run the same source and impact comparison when a final package or relevant order changes. Track drafts separately. | Reproducible release manifest, impacted requirements and dimensions, migration decisions, and successful replay of prior pilot periods. |
 
 **Critical path.** Verified provision → dimension grain and durable identity → historical change policy → operator mapping → two-period replay. The most consequential dependency is evidence for continuity of the regulatory item. Resolve that before investing in a broad physical schema. Discovery of a missing local identifier is a valid pilot finding.
 
 **Decision ownership.** Engineering owns source capture, reproducibility, keys, constraints, and tests. Regulatory Accounting resolves disputed filing interpretations and confirms applicability or exceptions for a real respondent. The owner of the operator’s financial data confirms local identity and lineage. Record a decision only where the evidence leaves a consequential choice.
 
 **First work package.** Produce one replayable slice containing the five-release manifest, the transmission-line and income-statement regression examples, the page 278 provision register, the four pilot dimension definitions, and fixtures for two periods. Demonstrate a historical lookup and an unresolved match before extending coverage. Estimate the remaining effort after this slice exposes the actual rate of manual interpretation.
+
+### Schedule preparation and handoff
+
+Start with the full form inventory for the selected respondent, period, and effective release. Record whether each schedule applies, the basis for any exclusion or waiver, and the owner of any open determination. For each applicable schedule, identify the inputs, source periods, mappings, units, prior-period comparatives, footnotes, supporting evidence, and checks required by its instructions. Include narrative schedules and supporting exhibits where applicable.
+
+Deliver a human-reviewable schedule package in the format used by the operator’s preparation team. Confirm that every expected schedule is accounted for, required content is populated or explained under the governing instructions, and applicable cross-schedule checks have been resolved. Record the preparer, review disposition, and source versions so a reviewer can reproduce the package. Open applicability questions and unresolved required content keep the package in draft.
+
+### Optional electronic filing extension
+
+Preserve release-qualified concept references, period and unit definitions, axis mappings, filing-level identifiers, and source lineage where relevant. A later project could use an approved preparation package to generate an XBRL instance, validate it against the applicable release, compare the rendered filing to the reviewed schedules, and handle authorized submission and acceptance receipts. Feasibility of automated submission depends on the filing channel and permissions available at implementation time.
 
 ## 9. Source and precedent register
 
@@ -134,4 +145,4 @@ Use genuine examples when available and label synthetic edge cases. A synthetic 
 - Production Form 2 family packages used for the comparison. [2022, revision 689](https://ecollection.ferc.gov/api/TaxonomyHistory/TaxonomyPackage/689) · [2023, revision 977](https://ecollection.ferc.gov/api/TaxonomyHistory/TaxonomyPackage/977) · [2024, revision 1097](https://ecollection.ferc.gov/api/TaxonomyHistory/TaxonomyPackage/1097) · [2025, revision 1291](https://ecollection.ferc.gov/api/TaxonomyHistory/TaxonomyPackage/1291) · [2026, revision 1346](https://ecollection.ferc.gov/api/TaxonomyHistory/TaxonomyPackage/1346)
 - Independent crosswalk and executable validation precedent. Compare against the official package selected for the reporting period. [Catalyst Form 2 schedule index](https://github.com/catalyst-cooperative/agent-skills/blob/main/skills/pudl/assets/ferc2_schedules.json) · [XBRL US page 278 rule](https://github.com/xbrlus/ferc-validation-rulesets/blob/fd25a7359bdd1a1fe3af9db03fe89306ffedc920/Form2/source/F2-278.xule)
 
-**Open at draft date.** The two-period Tallgrass source sample, its local key definitions, the particular respondent’s applicability evidence, and access to a real second operator have yet to be established. The pilot tests these assumptions. The design can advance on public sources and clearly marked fixtures in the meantime.
+**Open at draft date.** The two-period operator source sample, its local key definitions, the particular respondent’s applicability evidence, and access to a real second operator have yet to be established. The pilot tests these assumptions. The design can advance on public sources and clearly marked fixtures in the meantime.
